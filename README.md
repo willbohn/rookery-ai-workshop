@@ -1,24 +1,32 @@
-# It’s Just a Config Change: Automating Game Workflow Checks with Codex
+![Rookery AI Workshop: It’s Just a Config Change. One reward moves. Which player gets stuck? A reed heron stands on the island map.](docs/rookery-social.png)
 
-**Rookery AI Workshop** is a 30-minute talk about using AI to build a repeatable check for a decision your team makes often. The example is a small game, but the method also applies to support policies, design reviews, and schedule changes. Presenters and players need only a browser. The source, fictional inputs, original art, recordings, and tests are included under the [MIT license](LICENSE).
+# Rookery AI Workshop
 
-**Program description:** Moving a quest reward by one row can strand new players while every tester with an established account sails through. Follow a real Codex-assisted build of a local checker, see two different event edits replayed, and learn how to automate a recurring decision without asking AI to make it for you.
+In Rookery, players visit five islands to hatch a bird. A designer moves the free incubator from quest three to quest four. A returning player finishes the event. A new player cannot: the game now gives them an incubator **after** the action that requires it.
 
-**Present this file: [Present-Rookery.html](Present-Rookery.html).** Download and open in Chrome or Chromium. Use ←/→ and Full screen. All 18 slides, recorded gameplay, terminal recordings, and playable scenes are inside that one file. The recordings tell the whole story without playing live. PDF and PowerPoint are superseded static backups. [Q&A and pacing](QA.md) · [Standalone game](Rookery.html).
+This case study asks a practical question about AI-assisted work: **instead of asking Codex to review every change, can it build a check that someone else can run?** The [original prompt](build-prompt.md) asks for a program that compares two rule files and reports the first action a player can no longer take. Codex produced the [Python checker](quest.py). Running it again needs neither Codex nor an account.
 
-Build the canonical HTML with `python deck/build_html.py` (Pillow); it uses the checked-in media. To recapture: `python deck/film.py` (Playwright, Chromium, FFmpeg) and `env -u WAYLAND_DISPLAY KITTY_DISABLE_WAYLAND=1 bash deck/film-terminal.sh` (kitty, Xvfb, FFmpeg on Linux). `python deck/verify_html.py` copies the deck alone into an empty folder, disables networking and checks the actual media, navigation and game scenes. The terminal footage is a new capture of inspecting/running the saved checker, not a recording of the original Codex generation.
+## What changed for the players?
 
-## Play the game or present the screenshots
+The checker and the [playable game](Rookery.html) agreed on all six outcomes:
 
-Download `Rookery.html` and open it locally. Tap the gold island marker, then take the action. Use **Expedition setup** to restart with different rules and a different inventory. To reproduce the split on slide 9, choose **Reward moved**, play as **New**, then repeat as **Returning**. No installation, network, account or location permission needed.
+| Event rules | New player: no incubator | Returning player: one incubator |
+|---|---|---|
+| Original rules | Finishes all five quests | Finishes all five quests |
+| Move the incubator reward one quest later | Stops at quest 4: cannot hatch the egg | Finishes all five quests |
+| Keep the original rewards, but cut starting energy from two to one | Stops at quest 2: cannot collect the egg | Stops at quest 2 for the same reason |
 
-The current deck uses actual screenshots from these playthroughs; enlarged panels are crops, not mockups. All island scenery, equipment and bird artwork are original SVG drawn in `game/art.js`. Rebuild the standalone game with `python3 game/build.py`. To test and recapture it, install Python Playwright and Chromium, then run `python game/capture.py` from the root. This plays all six profiles/rules combinations offline and checks them against Python. Build the current PowerPoint with `python deck/build.py` (requires python-pptx), then `libreoffice --headless --convert-to pdf --outdir . Rookery-Game-Workflow.pptx`.
+The energy edit matters because it tests a different rule. The same program found a different blocker without a code change or another AI request. That demonstrates reuse. It does **not** measure hours saved or establish that two starting inventories represent every player.
 
-A blocked expedition explains the missing item. Choose **Restart with original rules**, then **Start from shore** to play a finishable trip. **Keep playing** cancels without losing progress. The final screen shows the field badge. Run `python game/verify_journey.py` with Playwright and Chromium to test all six player/rule combinations, restart, and cancellation through the UI.
+## What transfers to other workflows?
 
-## Replay the evidence
+1. **Define the comparison before asking for code.** Name the two versions, the starting condition to keep fixed, and the first difference worth reporting. For a support policy, that might mean running the same example request under the old and new eligibility rules.
+2. **Test the check itself.** Compare a version with itself: it should report no new block. Then try a known failure. In Rookery, changing just one starting item explains how two testers can report opposite results and both be right.
+3. **Separate evidence from the decision.** The checker reports who cannot finish and why. A designer decides whether those players were meant to finish. Keep the examples and the command so the next reviewer can challenge or repeat the result.
 
-From the repository root with Python 3.10+:
+## Reproduce the findings
+
+From the repository root, run these commands with Python 3.10 or later. The checker uses only the standard library.
 
 ```sh
 python3 quest.py cases/original.json cases/original.json
@@ -27,14 +35,14 @@ python3 quest.py cases/original.json cases/tired.json
 python3 -m unittest -v
 ```
 
-The baseline completes five quests for both starting inventories. Moving the incubator leaves the empty account stuck on quest four; the returning account still finishes. Cutting starting energy instead blocks both accounts at quest two. The checker reports differences without deciding whether they should block release. Malformed inputs and incompatible quest sequences are errors.
+Compare the output with the saved [reward](evidence/moved.txt) and [energy](evidence/tired.txt) runs. To see the difference in the game, download [Rookery.html](Rookery.html), open it locally, and select **Expedition setup → Reward moved**. Play once as **New** and once as **Returning**.
 
-## Build and presentation source
+The [game source](game/), [rule files](cases/), [recordings](deck/media/), and [slide text](deck/slides.json) are available under the [MIT license](LICENSE). See the [build and contribution guide](docs/development.md) to change an example or regenerate the evidence.
 
-- `build-prompt.md` is the prompt actually supplied to Codex CLI 0.171.0 in a read-only ephemeral session. It returned `quest.py` as source; local Python ran the comparisons. Regeneration with a model is optional and may produce different code.
-- `cases/` is an original fictional event, not an export from a game. `report.py` uses the same simulator; `evidence/` contains its actual command output and screenshots of the local HTML report, not screenshots from a commercial game. Generate a card without Chromium: `python3 report.py cases/moved.json > report.html` and open it locally.
-- `sh capture.sh` regenerates the earlier diagnostic report cards and text. Those cards are not game screenshots. `deck/slides.json` holds the current presentation copy.
-- The demo uses no player data, game assets, logos, external media or production credentials. No model or remote service is needed to replay or present. Names of products identify the tools used, not an endorsement. The local visuals and fixtures were made for this talk. See [LICENSE](LICENSE).
+## Review the presentation
 
-## Contributions
-Keep examples fictitious, respectful and reproducible. AI-assisted contributions are welcome; explain what was generated and how it was checked. Run the unit tests and refresh affected captures before proposing a change. Report suspected security issues privately to the repository owner; do not attach secrets or player records.
+1. Open [Present-Rookery.html on GitHub](Present-Rookery.html) and select **Download raw file**. If you cloned the repo, use the file in its root folder.
+2. Open the downloaded file in Chrome or Chromium. The 18-slide presentation runs offline with its recordings and playable scenes embedded.
+3. Use **←** and **→** to move between slides. Slides **8–9** show the two players at the same quest. Slide **12** shows what happens when energy changes instead. No live demo is required.
+
+The [Q&A guide](QA.md) covers the rules, the limits of the experiment, and ways to apply the method elsewhere.
