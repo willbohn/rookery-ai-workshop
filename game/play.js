@@ -1,0 +1,17 @@
+const $=id=>document.getElementById(id), places=['South Light','Speckle Nest','Stores Isle','Lantern House','North Light'];
+const verbs=['Land at South Light','Gather the egg','Open the supply chest','Light the incubator','Band the hatchling'];
+const stories=['Visit five islands, hatch a bird and record it at North Light. Start at the gold marker or choose Visit South Light.','A speckled egg rests above the tide. Gather it for the trip to Lantern House.','The keeper left a supply chest on the jetty. Collect what is inside.','The egg rocks against the glass. A copper warming lantern will coax it open.','A reed heron unfolds its wings. Band it before its first flight.'];
+let step,bag,config,focus,variant,initial;
+function reset(){variant=$('rules').value;initial=Number($('profile').value);config=cases[variant];step=0;focus=false;bag={energy:config.starting_energy,incubator:initial};draw();}
+function draw(){const q=config.quests[step],end=!q;const need=q?Object.entries(q.cost).filter(([k,v])=>(bag[k]||0)<v):[];const locked=focus&&need.length>0;
+ $('world').innerHTML=scene(step,focus||end)+`<div class="stamp">LANTERN SHOALS &nbsp; / &nbsp; ${end?'FIELD RECORD':focus?places[step].toUpperCase():'TIDE CHART'}</div>`;
+ $('kicker').textContent=`${initial?'RETURNING':'NEW'} KEEPER  /  ${end?'5 OF 5 COMPLETE':`QUEST ${step+1} OF 5`}`;
+ $('title').textContent=end?'Reed heron recorded':q.title;
+ $('story').textContent=end?'You hatched a reed heron and recorded it at North Light. Field badge earned. Even the ferry is on time.':locked?`You need ${need[0][1]} ${need[0][0]} to continue. Your pack holds ${bag[need[0][0]]||0}. This trip cannot finish under these rules.`:stories[step];
+ $('pack').innerHTML=['energy','incubator','egg',...(bag.chick?['chick']:[]),...(bag.badge?['badge']:[])].map(k=>`<span class="chip ${locked&&need.some(([n])=>n===k)?'bad':''}">${k}: <b>${bag[k]||0}</b></span>`).join('');
+ $('retry').hidden=!locked;
+ $('act').disabled=!!locked;$('act').textContent=end?'Sail again':locked?`Blocked · missing ${need[0][0]}`:focus?verbs[step]:`Visit ${places[step]}`;
+ $('hint').textContent=end?'Expedition complete.':focus?`Reward after action: ${Object.entries(q.grant).map(([k,v])=>`${v} ${k}`).join(', ')||'passage onward'}.`:'Tap a chart marker to explore.';
+ for(const el of document.querySelectorAll('[data-site]')){const pick=()=>{let idx=Number(el.dataset.site);if(idx===step){focus=true;draw()}else $('hint').textContent=idx<step?`${places[idx]} already visited.`:`Finish ${places[step]} first.`};el.onclick=pick;el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick()}}}
+}
+$('act').onclick=()=>{if(step===config.quests.length){$('menu').showModal();return}if(!focus){focus=true;draw();return}const q=config.quests[step];if(Object.entries(q.cost).some(([k,v])=>(bag[k]||0)<v))return;for(const [k,v] of Object.entries(q.cost))bag[k]-=v;for(const [k,v] of Object.entries(q.grant))bag[k]=(bag[k]||0)+v;step++;focus=false;draw()};$('setup').onclick=()=>{$('rules').value=variant;$('profile').value=String(initial);$('menu').showModal()};$('retry').onclick=()=>{$('setup').click();$('rules').value='original'};$('cancel').onclick=()=>$('menu').close();$('start').onclick=reset;reset();

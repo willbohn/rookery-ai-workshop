@@ -1,0 +1,52 @@
+{
+  "starting_energy": 1,
+  "quests": [
+    {
+      "id": "q1",
+      "title": "Reach the rookery",
+      "cost": {
+        "energy": 1
+      },
+      "grant": {}
+    },
+    {
+      "id": "q2",
+      "title": "Collect a speckled egg",
+      "cost": {
+        "energy": 1
+      },
+      "grant": {
+        "egg": 1
+      }
+    },
+    {
+      "id": "q3",
+      "title": "Collect field supplies",
+      "cost": {},
+      "grant": {
+        "incubator": 1
+      }
+    },
+    {
+      "id": "q4",
+      "title": "Hatch the egg",
+      "cost": {
+        "incubator": 1,
+        "egg": 1
+      },
+      "grant": {
+        "chick": 1
+      }
+    },
+    {
+      "id": "q5",
+      "title": "Register the hatchling",
+      "cost": {
+        "chick": 1
+      },
+      "grant": {
+        "badge": 1
+      }
+    }
+  ]
+}

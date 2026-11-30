@@ -1,0 +1,8 @@
+Starting incubators: 0
+  Before: completed 5/5
+  After:  completed 1/5; blocked at Collect a speckled egg [q2] (energy: required 1, available 0)
+  First newly blocked: Collect a speckled egg [q2] (energy: required 1, available 0)
+Starting incubators: 1
+  Before: completed 5/5
+  After:  completed 1/5; blocked at Collect a speckled egg [q2] (energy: required 1, available 0)
+  First newly blocked: Collect a speckled egg [q2] (energy: required 1, available 0)

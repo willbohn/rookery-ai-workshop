@@ -1,0 +1,8 @@
+Starting incubators: 0
+  Before: completed 5/5
+  After:  completed 3/5; blocked at Hatch the egg [q4] (incubator: required 1, available 0)
+  First newly blocked: Hatch the egg [q4] (incubator: required 1, available 0)
+Starting incubators: 1
+  Before: completed 5/5
+  After:  completed 5/5
+  First newly blocked: none

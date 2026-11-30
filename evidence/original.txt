@@ -1,0 +1,8 @@
+Starting incubators: 0
+  Before: completed 5/5
+  After:  completed 5/5
+  First newly blocked: none
+Starting incubators: 1
+  Before: completed 5/5
+  After:  completed 5/5
+  First newly blocked: none

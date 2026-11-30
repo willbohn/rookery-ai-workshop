@@ -1,0 +1,216 @@
+[
+  [
+    "THE QUESTION",
+    "It’s Just a Config Change",
+    "Automating Game Workflow Checks with Codex",
+    "hero",
+    [
+      "chart",
+      "A config is a file of game rules. Can new and returning players both finish after one reward changes?"
+    ]
+  ],
+  [
+    "GAME RULES",
+    "Move one reward from quest 3 to quest 4.",
+    "The game calls each player a keeper. A keeper needs an egg and an incubator to hatch a bird. The incubator looks like a copper lantern.",
+    "duel",
+    [
+      "quest3",
+      "QUEST 3  /  SUPPLIES",
+      "quest4",
+      "QUEST 4  /  HATCH",
+      "Before: collect the incubator at quest 3. After: receive it only after you hatch the egg at quest 4."
+    ]
+  ],
+  [
+    "THE PROBLEM",
+    "To earn an incubator, first use an incubator.",
+    "These are both new players at quest 4. On the left, the player can hatch the egg. On the right, the new rule blocks that same action.",
+    "zoom",
+    [
+      "quest4",
+      "ORIGINAL RULES  /  NEW KEEPER",
+      "moved-0",
+      "MOVED REWARD  /  NEW KEEPER"
+    ]
+  ],
+  [
+    "MANUAL TEST",
+    "“It works on my account.” True, and still a bug.",
+    "A returning player starts with one incubator. A new player starts with none. A test with only the returning player misses the problem.",
+    "hero",
+    [
+      "moved-1",
+      "This picture shows the returning player finishing the event."
+    ]
+  ],
+  [
+    "LESSON 1 · DEFINE THE CHECK",
+    "Ask Codex to build a tool, not to approve the change.",
+    "Codex is an AI coding tool. Tell it which rules to compare, what to keep the same, and what result to report.",
+    "quote",
+    [
+      "“Compare identical profiles with starting incubators 0 and 1. Print compact readable results for each side and the first quest that was legal before but is now blocked, including resource, required and available counts.”",
+      "Part of our original request. A profile is a starting set of items. We also told Codex not to change the examples or write a special answer for this quest."
+    ]
+  ],
+  [
+    "HOW THE TOOL WORKS",
+    "Codex wrote the program. Python runs it.",
+    "We ran Codex in read-only mode. It returned Python code instead of editing the game. We saved that reply as quest.py and checked how it handles missing items.",
+    "flow",
+    [
+      "01  HUMAN + CODEX",
+      "Define the rule. Generate quest.py.",
+      "02  LOCAL PYTHON",
+      "Replay old and new data with the same profile.",
+      "03  DESIGNER",
+      "Read the first blocked action. Decide if that was intended."
+    ]
+  ],
+  [
+    "CHECK 1 · NO RULE CHANGE",
+    "What happens if we change nothing?",
+    "Compare the original rules with themselves. The output for each player says “First newly blocked: none”. This checks for a false alarm; it does not prove the tool finds real problems.",
+    "duel",
+    [
+      "original-0",
+      "NEW  /  ORIGINAL",
+      "original-1",
+      "RETURNING  /  ORIGINAL",
+      "Expected and observed: both players finish."
+    ]
+  ],
+  [
+    "CHECK 2 · MOVE THE REWARD",
+    "Same rules. Different results.",
+    "Watch the two recordings. The new player stops at quest 4. The returning player starts with a spare incubator and finishes quest 5.",
+    "duel",
+    [
+      "moved-0",
+      "NEW  /  MOVED REWARD",
+      "moved-1",
+      "RETURNING  /  MOVED REWARD",
+      "Only one thing differs at the start: the number of incubators."
+    ]
+  ],
+  [
+    "LESSON 2 · CHANGE ONE THING",
+    "One item changes what the player can do.",
+    "Both players have an egg. Compare the number of incubators and the button below it. Only the returning player can select “Light the incubator.”",
+    "zoom",
+    [
+      "moved-0",
+      "NEW KEEPER  /  NO SPARE",
+      "moved-ready",
+      "RETURNING KEEPER  /  ONE SPARE"
+    ]
+  ],
+  [
+    "READ THE RESULT",
+    "Give testers a result they can repeat.",
+    "Run the command with the old and new rule files. The report shows the first blocked quest and the missing item for each affected player.",
+    "code",
+    [
+      "python3 quest.py cases/original.json cases/moved.json",
+      "Starting incubators: 0",
+      "  Before: completed 5/5",
+      "  First newly blocked: Hatch the egg [q4]",
+      "  (incubator: required 1, available 0)",
+      "Selected lines from the saved run, wrapped for projection."
+    ]
+  ],
+  [
+    "WHO DECIDES?",
+    "A blocked quest is a fact. Is it a mistake?",
+    "If this event is for new players, they need a way to finish. If it is only for players who already own an incubator, the block may be intentional.",
+    "pair",
+    [
+      "THE PROGRAM REPORTS",
+      "Which player stopped? At which quest? What item was missing?",
+      "THE DESIGNER DECIDES",
+      "Is that player meant to finish? If so, what rule should change?"
+    ]
+  ],
+  [
+    "CHECK 3 · CHANGE ENERGY",
+    "What if players start with less energy?",
+    "Use the original reward order again. Change starting energy from two points to one. The first trip uses that point. Neither player has enough energy to collect the egg.",
+    "duel",
+    [
+      "tired-0",
+      "NEW  /  LOW ENERGY",
+      "tired-1",
+      "RETURNING  /  LOW ENERGY",
+      "Both players stop at quest 2. A spare incubator does not help."
+    ]
+  ],
+  [
+    "LESSON 3 · REUSE THE TOOL",
+    "Run the same program on another rule change.",
+    "We used tired.json, the low-energy file, instead of moved.json. Both files use the same format and quest IDs. We did not change the checker or ask Codex again.",
+    "pair",
+    [
+      "FIRST USE",
+      "Specify, generate, inspect and test. Count that work.",
+      "NEXT USE",
+      "Run the comparison. Review only the changed outcome."
+    ]
+  ],
+  [
+    "CHECK AGAINST THE GAME",
+    "Does the game agree with the program?",
+    "A browser script selected the same buttons a player uses. We compared the final game screen with the Python result for each player and rule change.",
+    "hero",
+    [
+      "quest2",
+      "All six results matched. This checks two accounts and three versions, not every possible player."
+    ]
+  ],
+  [
+    "TRY IT IN ANOTHER WORKFLOW",
+    "What decision does your team repeat?",
+    "Pick two versions of a rule or process. Try the same example in both. Ask for the first result that changes.",
+    "flow",
+    [
+      "PLAYER SUPPORT",
+      "Compare two support rules. Which example request gets a different answer?",
+      "USER RESEARCH",
+      "Compare two task flows. Which step changed? Ask people how that change feels.",
+      "GAME TESTING",
+      "Compare two schedules. In which time zone does a player lose time to play?"
+    ]
+  ],
+  [
+    "A REQUEST YOU CAN REUSE",
+    "Start with two examples and their expected results.",
+    "Choose one example that should stay the same and one that should change. Agree on both results before asking Codex to write the tool.",
+    "quote",
+    [
+      "“Compare [old version] with [new version]. Start both with [same example]. Show the first result that changes and why. Test one case that should stay the same and one that should change.”",
+      "Give a teammate the command and the examples. They do not need your chat history."
+    ]
+  ],
+  [
+    "MEASURE THE COST",
+    "Did the tool save anyone time?",
+    "Compare similar tasks with and without the tool. Count setup, testing, review and corrections. If the manual check takes less time, keep it.",
+    "pair",
+    [
+      "WHAT WE SAW",
+      "The same program checked a second change. It did not need another AI request.",
+      "WHAT WE DID NOT TEST",
+      "Time saved on a real team, other games, or how much fun players had."
+    ]
+  ],
+  [
+    "TAKEAWAY",
+    "Give your team a check they can run again.",
+    "Define the decision. Ask Codex for a check. Keep an unchanged case and a known failure as tests. Save the rule in AGENTS.md for the next Codex session.",
+    "hero",
+    [
+      "original-0",
+      "The program reports what changed. Your team decides what to do."
+    ]
+  ]
+]
