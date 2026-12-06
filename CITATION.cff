@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: Rookery AI Workshop
+message: Cite this workshop material and its playable example. This citation identifies the artifact, not a conference presentation.
+authors:
+  - given-names: Will
+    family-names: Bohn
+    orcid: https://orcid.org/0009-0006-8731-496X
+commit: deb7e9e30e128a0ba74b283c7fe9b992a9302611
+license: MIT
+repository-code: https://github.com/willbohn/rookery-ai-workshop
+url: https://github.com/willbohn/rookery-ai-workshop/tree/deb7e9e30e128a0ba74b283c7fe9b992a9302611
+abstract: An offline talk and playable game about using AI to build reusable workflow checks.
+keywords:
+  - workshop
+  - AI-assisted work
+  - verification
