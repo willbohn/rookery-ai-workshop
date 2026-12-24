@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### Added
+- Checks for missing slide images, differences between gameplay and the checker, and invalid rule files. Failed browser checks now save diagnostics.
 - GitHub Actions checks for the quest rules, saved results, and both offline HTML downloads.
 - A citation for the playable workshop snapshot and its creator.
 - Opening objective, field badge on completion, and a confirmed restart from either intentional dead end. The talk uses fresh captures of the finished game.

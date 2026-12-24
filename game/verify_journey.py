@@ -1,19 +1,13 @@
 """Test the player's complete journey and recovery through visible controls, offline."""
 from pathlib import Path
-import shutil
-import tempfile
-from playwright.sync_api import sync_playwright
+import sys
 
 root = Path(__file__).resolve().parents[1]
-with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    game = Path(shutil.copy(root / 'Rookery.html', tmp))
-    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
-    page = browser.new_page(viewport={'width':390,'height':844},has_touch=True,offline=True)
-    errors: list[str] = []
-    requests: list[str] = []
-    page.on('pageerror', lambda error: errors.append(str(error)))
-    page.on('request', lambda req: requests.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
-    page.goto(game.as_uri())
+sys.path.insert(0, str(root))
+from verify_browser import offline_page
+import quest
+
+with offline_page(root / 'Rookery.html', 'journey', viewport={'width':390,'height':844}, has_touch=True) as page:
     button = lambda name: page.get_by_role('button',name=name,exact=True)
     assert 'Visit five islands' in page.locator('#story').inner_text()
     button('North Light').tap()
@@ -26,12 +20,32 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         for _ in range(completed):
             page.get_by_role('button',name='Visit ').tap()
             page.locator('#act').tap()
+        if completed < 5:
+            page.get_by_role('button',name='Visit ').tap()
+
+        result = quest.simulate(quest.read_configuration(root / 'cases' / f'{rules}.json'), int(profile))
+        progress = page.locator('#kicker').inner_text().split('/')[-1].strip()
+        action = page.locator('#act')
+        blocked = action.is_disabled()
+        if blocked:
+            assert progress.startswith('QUEST '), progress
+            actual_count = int(progress.split()[1]) - 1
+            blocker = (page.locator('#title').inner_text(), action.inner_text())
+        else:
+            assert progress.endswith(' COMPLETE'), progress
+            actual_count = int(progress.split()[0])
+            blocker = None
+        expected = None
+        if result.blocked:
+            expected = (result.blocked.title, f'Blocked · missing {result.shortfalls[0].resource}')
+        assert (actual_count, blocker) == (result.completed, expected), (
+            rules, profile, actual_count, blocker, result.completed, expected)
+
         if completed == 5:
             assert 'badge: 1' in page.locator('#pack').inner_text()
             button('Sail again').tap();button('Keep playing').tap()
             assert page.get_by_role('heading',name='Reed heron recorded').is_visible()
         else:
-            page.get_by_role('button',name='Visit ').tap()
             reason='incubator' if rules=='moved' else 'energy'
             assert button(f'Blocked · missing {reason}').is_disabled()
             button('Restart with original rules').tap();button('Keep playing').tap()
@@ -42,6 +56,4 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             for _ in range(5):
                 page.get_by_role('button',name='Visit ').tap();page.locator('#act').tap()
             assert 'badge: 1' in page.locator('#pack').inner_text()
-    assert not errors and not requests, (errors, requests)
-    print('Six journeys checked. Each blocked trip recovers to a full five-quest finish; cancel preserves progress.')
-    browser.close()
+print('Six journeys checked. Each blocked trip recovers to a full five-quest finish; cancel preserves progress.')
