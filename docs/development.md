@@ -15,7 +15,17 @@ The [diagnostic report](../report.py) is separate from the game. `python3 report
 
 ## Run the CI checks
 
-[GitHub Actions](../.github/workflows/ci.yml) runs on pull requests, pushes to `main`, and manual dispatch. Run `python3 -m unittest -v` for the fast check. CI uses Python 3.10 and 3.15 to test the rules, compare the CLI output with all three saved runs, and check the README transcript.
+[GitHub Actions](../.github/workflows/ci.yml) runs on pull requests, pushes to `main`, manual dispatch, and Mondays at 05:23 UTC. [Dependabot](../.github/dependabot.yml) checks for Python and GitHub Actions updates weekly. Run `python3 -m unittest -v` for the fast check. CI uses Python 3.10 and 3.15 to test the rules, compare the CLI output with all three saved runs, and check the README transcript.
+
+To check local Markdown links, images, heading anchors and `CITATION.cff`, install `cmark-gfm` and run these commands in a Python 3.14 virtual environment on Linux x86-64. The validator verifies the schema checksum and skips external links.
+
+```sh
+python -m pip install --only-binary=:all: --require-hashes -r .github/requirements-docs.txt
+schema=$(mktemp)
+curl -fsSL https://raw.githubusercontent.com/citation-file-format/citation-file-format/1.2.0/schema.json -o "$schema"
+python docs/verify_docs.py "$schema"
+rm "$schema"
+```
 
 For the full workshop check, start in a clean checkout. The build commands overwrite both HTML downloads. CI uses Linux x86-64, Python 3.14, Node.js, ShellCheck, and Google Chrome. Locally, Chromium with H.264 support also works.
 
