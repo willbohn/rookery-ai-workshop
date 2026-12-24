@@ -42,11 +42,14 @@ python deck/build_html.py
 git diff --exit-code --stat HEAD -- Rookery.html Present-Rookery.html
 python game/verify_journey.py
 python deck/verify_html.py
+python verify_accessibility.py
 ```
 
 If a download differs, review the source change and commit the rebuilt file with it. The browser tests open each download in isolation with networking disabled. They exercise all six journeys, recovery from blocked quests, all 18 slides, seven videos, and four playable scenes. Review visual changes and static backups manually. Run `actionlint` after editing workflows.
 
 The game check compares each trip with the Python checker. The slide check also requires each expected image to load and decode. To capture a failed browser check locally, set `ROOKERY_DIAGNOSTICS` to an empty directory outside the checkout. CI keeps failure screenshots and Playwright traces for three days. Use only fictional inputs. Traces can include page content and actions.
+
+The keyboard smoke test checks focus and control names, game overflow at 320 and 390 pixels, and slide text clipping at 960 × 640. It does not replace screen reader testing or a visual review.
 
 ## Contributions
 
