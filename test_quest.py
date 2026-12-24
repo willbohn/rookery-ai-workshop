@@ -1,5 +1,7 @@
 """Behavior checks for the public workshop fixtures and comparison contract."""
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import subprocess
 import sys
 import unittest
@@ -43,3 +45,33 @@ class Progression(unittest.TestCase):
     def test_readme_example(self) -> None:
         example = Path('evidence/moved.txt').read_text(encoding='utf-8')
         self.assertIn(f'```text\n{example}```', Path('README.md').read_text(encoding='utf-8'))
+    def test_invalid_cli_inputs(self) -> None:
+        original = Path('cases/original.json')
+        config = json.loads(original.read_text(encoding='utf-8'))
+        quests = config['quests']
+        invalid = {
+            'malformed': ('{', 'line 1'),
+            'duplicate': (json.dumps({**config, 'quests': [quests[0], *quests]}), 'repeats quest ID'),
+            'reordered': (json.dumps({**config, 'quests': quests[::-1]}), 'ordered quest ID sequences'),
+        }
+        for key in ('starting_energy', 'quests'):
+            missing = config.copy()
+            del missing[key]
+            invalid[key] = (json.dumps(missing), key)
+        for key in ('id', 'title', 'cost', 'grant'):
+            first = quests[0].copy()
+            del first[key]
+            invalid[key] = (json.dumps({**config, 'quests': [first, *quests[1:]]}), f'quests[0].{key}')
+
+        with TemporaryDirectory() as tmp:
+            after = Path(tmp) / 'after.json'
+            for case, (content, message) in invalid.items():
+                with self.subTest(case=case):
+                    after.write_text(content, encoding='utf-8')
+                    run = subprocess.run([sys.executable, 'quest.py', original, after],
+                                         capture_output=True, text=True)
+                    self.assertEqual(run.returncode, 2, run.stderr)
+                    self.assertEqual(run.stdout, '')
+                    self.assertIn('error:', run.stderr)
+                    self.assertIn(message, run.stderr)
+                    self.assertNotIn('Traceback', run.stderr)

@@ -36,6 +36,8 @@ python deck/verify_html.py
 
 If a download differs, review the source change and commit the rebuilt file with it. The browser tests open each download in isolation with networking disabled. They exercise all six journeys, recovery from blocked quests, all 18 slides, seven videos, and four playable scenes. Review visual changes and static backups manually. Run `actionlint` after editing workflows.
 
+The game check compares each trip with the Python checker. The slide check also requires each expected image to load and decode. To capture a failed browser check locally, set `ROOKERY_DIAGNOSTICS` to an empty directory outside the checkout. CI keeps failure screenshots and Playwright traces for three days. Use only fictional inputs. Traces can include page content and actions.
+
 ## Contributions
 
 Keep examples fictional and reproducible. AI-assisted contributions are welcome. Explain what was generated and how it was checked. Run the relevant tests and refresh affected captures. Report suspected security issues privately to the repository owner; do not attach secrets or player records.

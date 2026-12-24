@@ -83,6 +83,20 @@ jobs:
             git show "HEAD:$file" | cmp - "$file"
           done
       - name: Play all six expeditions offline, including cancellation and restart
+        env:
+          ROOKERY_DIAGNOSTICS: ${{ runner.temp }}/rookery-diagnostics
         run: python game/verify_journey.py
       - name: Open the standalone slides, decode the videos and play the scenes
+        env:
+          ROOKERY_DIAGNOSTICS: ${{ runner.temp }}/rookery-diagnostics
         run: python deck/verify_html.py
+      - name: Save browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-diagnostics-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/rookery-diagnostics/*.png
+            ${{ runner.temp }}/rookery-diagnostics/*.zip
+          if-no-files-found: ignore
+          retention-days: 3
