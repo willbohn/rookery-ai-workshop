@@ -113,6 +113,10 @@ jobs:
         env:
           ROOKERY_DIAGNOSTICS: ${{ runner.temp }}/rookery-diagnostics
         run: python deck/verify_html.py
+      - name: Check keyboard access, focus and layout
+        env:
+          ROOKERY_DIAGNOSTICS: ${{ runner.temp }}/rookery-diagnostics
+        run: python verify_accessibility.py
       - name: Save browser diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

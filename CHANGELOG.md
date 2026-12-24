@@ -13,3 +13,6 @@
 
 ### Changed
 - The README now pairs the two players’ quest 4 screenshots with steps to reproduce both outcomes and the full checker output.
+
+### Fixed
+- Keyboard focus now follows the selected island to its action. Escape returns from the embedded game to the slide. CI checks keyboard navigation and layout.
