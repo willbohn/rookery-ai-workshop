@@ -13,6 +13,29 @@ Run commands from the repository root. No model, credentials, or server is neede
 
 The [diagnostic report](../report.py) is separate from the game. `python3 report.py cases/moved.json > report.html` renders a report locally; `sh capture.sh` generates report images and text. Screenshots under `evidence/game/` come from the playable client.
 
+## Run the CI checks
+
+[GitHub Actions](../.github/workflows/ci.yml) runs on pull requests, pushes to `main`, and manual dispatch. Run `python3 -m unittest -v` for the fast check. CI uses Python 3.10 and 3.15 to test the rules, compare the CLI output with all three saved runs, and check the README transcript.
+
+For the full workshop check, start in a clean checkout. The build commands overwrite both HTML downloads. CI uses Linux x86-64, Python 3.14, Node.js, ShellCheck, and Google Chrome. Locally, Chromium with H.264 support also works.
+
+```sh
+python3.14 -m venv .venv
+. .venv/bin/activate
+python -m pip install --only-binary=:all: --require-hashes -r .github/requirements-ci.txt
+ruff check --select E9,F --target-version py310 .
+node --check game/art.js
+node --check game/play.js
+shellcheck capture.sh deck/film-terminal.sh
+python game/build.py
+python deck/build_html.py
+git diff --exit-code --stat HEAD -- Rookery.html Present-Rookery.html
+python game/verify_journey.py
+python deck/verify_html.py
+```
+
+If a download differs, review the source change and commit the rebuilt file with it. The browser tests open each download in isolation with networking disabled. They exercise all six journeys, recovery from blocked quests, all 18 slides, seven videos, and four playable scenes. Review visual changes and static backups manually. Run `actionlint` after editing workflows.
+
 ## Contributions
 
 Keep examples fictional and reproducible. AI-assisted contributions are welcome. Explain what was generated and how it was checked. Run the relevant tests and refresh affected captures. Report suspected security issues privately to the repository owner; do not attach secrets or player records.

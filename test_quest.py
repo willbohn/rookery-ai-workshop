@@ -30,3 +30,16 @@ class Progression(unittest.TestCase):
     def test_identity(self) -> None:
         p='cases/original.json'; out=subprocess.check_output([sys.executable,'quest.py',p,p],text=True)
         self.assertEqual(out.count('First newly blocked: none'),2)
+
+    def test_saved_comparisons(self) -> None:
+        for case in ('original', 'moved', 'tired'):
+            with self.subTest(case=case):
+                output = subprocess.check_output(
+                    [sys.executable, 'quest.py', 'cases/original.json', f'cases/{case}.json'],
+                    text=True,
+                )
+                self.assertEqual(output, Path(f'evidence/{case}.txt').read_text(encoding='utf-8'))
+
+    def test_readme_example(self) -> None:
+        example = Path('evidence/moved.txt').read_text(encoding='utf-8')
+        self.assertIn(f'```text\n{example}```', Path('README.md').read_text(encoding='utf-8'))
