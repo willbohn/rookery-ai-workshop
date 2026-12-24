@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+  <a href="https://github.com/willbohn/rookery-ai-workshop/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/willbohn/rookery-ai-workshop/ci.yml?branch=main&amp;label=CI&amp;style=for-the-badge"></a>
   <a href="quest.py"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white"></a>
   <a href="#play-the-game"><img alt="Play offline" src="https://img.shields.io/badge/Play-offline-12645E?style=for-the-badge"></a>
   <a href="#workshop-slides"><img alt="Workshop: 18 slides" src="https://img.shields.io/badge/Workshop-18%20slides-F4B860?style=for-the-badge"></a>
