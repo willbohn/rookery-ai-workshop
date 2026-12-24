@@ -2,47 +2,87 @@
 
 # Rookery AI Workshop
 
-In Rookery, players visit five islands to hatch a bird. A designer moves the free incubator from quest three to quest four. A returning player finishes the event. A new player cannot: the game now gives them an incubator **after** the action that requires it.
+**Use AI to build a check you can run without AI.** Explore five islands in an offline game, then use Python to find the first quest a player can no longer finish.
 
-This case study asks a practical question about AI-assisted work: **instead of asking Codex to review every change, can it build a check that someone else can run?** The [original prompt](build-prompt.md) asks for a program that compares two rule files and reports the first action a player can no longer take. Codex produced the [Python checker](quest.py). Running it again needs neither Codex nor an account.
+[![MIT License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](quest.py)
+[![Play offline](https://img.shields.io/badge/Play-offline-12645E?style=for-the-badge)](Rookery.html)
+[![Workshop: 18 slides](https://img.shields.io/badge/Workshop-18%20slides-F4B860?style=for-the-badge)](Present-Rookery.html)
 
-## What changed for the players?
+[Play the game](#play-the-game) · [Run the checker](#run-the-checker) · [Results](#results) · [Workshop slides](#workshop-slides) · [Q&A](QA.md) · [Contributing](#contributing)
 
-The checker and the [playable game](Rookery.html) agreed on all six outcomes:
+## One quest, two players
 
-| Event rules | New player: no incubator | Returning player: one incubator |
+A designer moves the free incubator from quest 3 to quest 4. Players need it to hatch the egg, but now they earn it **after** the egg hatches. Only the returning player brought a spare.
+
+| New player · no incubator | Returning player · one incubator |
+|:---:|:---:|
+| ![Quest 4 blocks the new player. The pack holds an egg but no incubator.](evidence/game/moved-0.png) | ![At the same quest, the returning player can select Light the incubator.](evidence/game/moved-ready.png) |
+
+## Play the game
+
+1. On GitHub, open [Rookery.html](Rookery.html) and select **Download raw file**. Open the file locally in your browser.
+2. In **Expedition setup**, choose **Reward moved** and **New account**. Select **Start from shore** and play until you reach **Hatch the egg**.
+3. Repeat with **Returning**. Keep **Reward moved** so only the starting inventory changes.
+
+## Run the checker
+
+Codex wrote the [Python checker](quest.py) from the [original prompt](build-prompt.md). It compares two rule files with the same starting inventory. You need only Python 3.10 or later, with no packages to install or account to set up.
+
+From the repository root, compare the original rules with the moved reward:
+
+```sh
+python3 quest.py cases/original.json cases/moved.json
+```
+
+For the new player, the checker reports the exact shortfall:
+
+```text
+First newly blocked: Hatch the egg [q4] (incubator: required 1, available 0)
+```
+
+## Results
+
+The checker and the [game replays](evidence/game/) agreed on all six outcomes. Each row links to the saved checker output.
+
+| Event rules | New player | Returning player |
 |---|---|---|
-| Original rules | Finishes all five quests | Finishes all five quests |
-| Move the incubator reward one quest later | Stops at quest 4: cannot hatch the egg | Finishes all five quests |
-| Keep the original rewards, but cut starting energy from two to one | Stops at quest 2: cannot collect the egg | Stops at quest 2 for the same reason |
+| [Original event](evidence/original.txt) | Finishes all five quests | Finishes all five quests |
+| [Reward moved](evidence/moved.txt) | Quest 4: no incubator to hatch the egg | Finishes all five quests |
+| [Low energy](evidence/tired.txt) | Quest 2: no energy to collect the egg | Quest 2: no energy to collect the egg |
 
-The energy edit matters because it tests a different rule. The same program found a different blocker without a code change or another AI request. That demonstrates reuse. It does **not** measure hours saved or establish that two starting inventories represent every player.
+For **Low energy**, the rewards stay in place, but starting energy drops from two to one. The same checker caught a different problem without a code change or another AI request.
 
-## What transfers to other workflows?
-
-1. **Define the comparison before asking for code.** Name the two versions, the starting condition to keep fixed, and the first difference worth reporting. For a support policy, that might mean running the same example request under the old and new eligibility rules.
-2. **Test the check itself.** Compare a version with itself: it should report no new block. Then try a known failure. In Rookery, changing just one starting item explains how two testers can report opposite results and both be right.
-3. **Separate evidence from the decision.** The checker reports who cannot finish and why. A designer decides whether those players were meant to finish. Keep the examples and the command so the next reviewer can challenge or repeat the result.
-
-## Reproduce the findings
-
-From the repository root, run these commands with Python 3.10 or later. The checker uses only the standard library.
+To reproduce the other rows, compare the original rules with themselves first, then try the energy change:
 
 ```sh
 python3 quest.py cases/original.json cases/original.json
-python3 quest.py cases/original.json cases/moved.json
 python3 quest.py cases/original.json cases/tired.json
 python3 -m unittest -v
 ```
 
-Compare the output with the saved [reward](evidence/moved.txt) and [energy](evidence/tired.txt) runs. To see the difference in the game, download [Rookery.html](Rookery.html), open it locally, and select **Expedition setup → Reward moved**. Play once as **New** and once as **Returning**.
+## What transfers to other workflows?
 
-The [game source](game/), [rule files](cases/), [recordings](deck/media/), and [slide text](deck/slides.json) are available under the [MIT license](LICENSE). See the [build and contribution guide](docs/development.md) to change an example or regenerate the evidence.
+1. **Define the comparison before asking for code.** For a support policy, try the same request under the old and new eligibility rules. Specify which difference to report.
+2. **Test the check itself.** Compare a version with itself. It should report no new block. Then try a known failure and verify it in the actual product.
+3. **Separate evidence from the decision.** The checker reports who cannot finish and why. A designer decides whether those players were meant to finish.
 
-## Review the presentation
+These two starting inventories show why testers can disagree. They don't tell us how many players would get stuck or how much time the checker saves.
+
+## Workshop slides
 
 1. Open [Present-Rookery.html on GitHub](Present-Rookery.html) and select **Download raw file**. If you cloned the repo, use the file in its root folder.
 2. Open the downloaded file in Chrome or Chromium. The 18-slide presentation runs offline with its recordings and playable scenes embedded.
 3. Use **←** and **→** to move between slides. Slides **8–9** show the two players at the same quest. Slide **12** shows what happens when energy changes instead. No live demo is required.
 
 The [Q&A guide](QA.md) covers the rules, the limits of the experiment, and ways to apply the method elsewhere.
+
+## Contributing
+
+See the [build and contribution guide](docs/development.md) to change the [game](game/) or [rules](cases/), refresh the [recordings](deck/media/), or edit the [slide text](deck/slides.json).
+
+## License
+
+[MIT](LICENSE) © Rookery workshop contributors
+
+[Will Bohn](https://github.com/willbohn) · [ORCID 0009-0006-8731-496X](https://orcid.org/0009-0006-8731-496X) · [Cite this workshop](CITATION.cff)
