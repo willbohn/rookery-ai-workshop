@@ -7,3 +7,6 @@
 - Canonical standalone HTML talk with embedded gameplay films, terminal captures and optional playable checkpoints. The PDF and PowerPoint are fallback copies.
 - Quest progression checker, replay captures, offline deck and Q&A.
 - Playable offline Lantern Shoals expedition with original artwork, six UI replays and a rebuilt screenshot-led deck.
+
+### Changed
+- The README now pairs the two players’ quest 4 screenshots with steps to reproduce both outcomes and the full checker output.

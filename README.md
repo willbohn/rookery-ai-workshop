@@ -1,15 +1,29 @@
 ![Rookery AI Workshop: It’s Just a Config Change. One reward moves. Which player gets stuck? A reed heron stands on the island map.](docs/rookery-social.png)
 
-# Rookery AI Workshop
+<h1 align="center">Rookery AI Workshop</h1>
 
-**Use AI to build a check you can run without AI.** Explore five islands in an offline game, then use Python to find the first quest a player can no longer finish.
+<p align="center">
+  <strong>Use AI to build a check you can run without AI.</strong><br>
+  Explore five islands in an offline game, then use Python to find the first quest a player can no longer finish.
+</p>
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](quest.py)
-[![Play offline](https://img.shields.io/badge/Play-offline-12645E?style=for-the-badge)](Rookery.html)
-[![Workshop: 18 slides](https://img.shields.io/badge/Workshop-18%20slides-F4B860?style=for-the-badge)](Present-Rookery.html)
+<p align="center">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+  <a href="quest.py"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white"></a>
+  <a href="#play-the-game"><img alt="Play offline" src="https://img.shields.io/badge/Play-offline-12645E?style=for-the-badge"></a>
+  <a href="#workshop-slides"><img alt="Workshop: 18 slides" src="https://img.shields.io/badge/Workshop-18%20slides-F4B860?style=for-the-badge"></a>
+</p>
 
-[Play the game](#play-the-game) · [Run the checker](#run-the-checker) · [Results](#results) · [Workshop slides](#workshop-slides) · [Q&A](QA.md) · [Contributing](#contributing)
+<p align="center">
+  <a href="#play-the-game">Play the game</a> ·
+  <a href="#run-the-checker">Run the checker</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#workshop-slides">Workshop slides</a> ·
+  <a href="QA.md">Q&amp;A</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+---
 
 ## One quest, two players
 
@@ -21,13 +35,16 @@ A designer moves the free incubator from quest 3 to quest 4. Players need it to 
 
 ## Play the game
 
-1. On GitHub, open [Rookery.html](Rookery.html) and select **Download raw file**. Open the file locally in your browser.
-2. In **Expedition setup**, choose **Reward moved** and **New account**. Select **Start from shore** and play until you reach **Hatch the egg**.
-3. Repeat with **Returning**. Keep **Reward moved** so only the starting inventory changes.
+1. On GitHub, open [Rookery.html](Rookery.html) and select **Download raw file**. If you cloned the repo, use the file in its root folder. Open it in your browser.
+2. In **Expedition setup**, choose **Reward moved** and **New account**. Select **Start from shore**.
+3. Play until you reach **Hatch the egg**. Select **Visit Lantern House**. The button now reads **Blocked · missing incubator**.
+4. Open **Expedition setup** again. Keep **Reward moved**, switch to **Returning**, and select **Start from shore**. This time, when you visit Lantern House, you can select **Light the incubator**.
+
+---
 
 ## Run the checker
 
-Codex wrote the [Python checker](quest.py) from the [original prompt](build-prompt.md). It compares two rule files with the same starting inventory. You need only Python 3.10 or later, with no packages to install or account to set up.
+Codex wrote the [Python checker](quest.py) from the [original prompt](build-prompt.md). The checker compares two rule files twice, first with no incubator and then with one. Each player starts with the same inventory in both versions. You need only Python 3.10 or later, with no packages to install or account to set up.
 
 From the repository root, compare the original rules with the moved reward:
 
@@ -35,15 +52,22 @@ From the repository root, compare the original rules with the moved reward:
 python3 quest.py cases/original.json cases/moved.json
 ```
 
-For the new player, the checker reports the exact shortfall:
+The new player stops at quest 4. The returning player finishes all five quests:
 
 ```text
-First newly blocked: Hatch the egg [q4] (incubator: required 1, available 0)
+Starting incubators: 0
+  Before: completed 5/5
+  After:  completed 3/5; blocked at Hatch the egg [q4] (incubator: required 1, available 0)
+  First newly blocked: Hatch the egg [q4] (incubator: required 1, available 0)
+Starting incubators: 1
+  Before: completed 5/5
+  After:  completed 5/5
+  First newly blocked: none
 ```
 
 ## Results
 
-The checker and the [game replays](evidence/game/) agreed on all six outcomes. Each row links to the saved checker output.
+The checker matched the [saved game screenshots](evidence/game/) in all six cases. Each row links to the saved checker output.
 
 | Event rules | New player | Returning player |
 |---|---|---|
@@ -53,29 +77,39 @@ The checker and the [game replays](evidence/game/) agreed on all six outcomes. E
 
 For **Low energy**, the rewards stay in place, but starting energy drops from two to one. The same checker caught a different problem without a code change or another AI request.
 
-To reproduce the other rows, compare the original rules with themselves first, then try the energy change:
+> [!NOTE]
+> These two starting inventories show why testers can disagree. They don't tell us how many players would get stuck or whether the checker saves time.
+
+To reproduce the other rows, compare the original rules with themselves, then try the energy change:
 
 ```sh
 python3 quest.py cases/original.json cases/original.json
 python3 quest.py cases/original.json cases/tired.json
+```
+
+Then run the tests:
+
+```sh
 python3 -m unittest -v
 ```
 
+---
+
 ## What transfers to other workflows?
 
-1. **Define the comparison before asking for code.** For a support policy, try the same request under the old and new eligibility rules. Specify which difference to report.
+1. **Define the comparison before asking for code.** Name the two versions and the starting condition to keep fixed. Specify which difference to report. For example, check whether the same support request qualifies under the old and new rules.
 2. **Test the check itself.** Compare a version with itself. It should report no new block. Then try a known failure and verify it in the actual product.
-3. **Separate evidence from the decision.** The checker reports who cannot finish and why. A designer decides whether those players were meant to finish.
-
-These two starting inventories show why testers can disagree. They don't tell us how many players would get stuck or how much time the checker saves.
+3. **Separate evidence from the decision.** The checker reports who cannot finish and why. A designer decides whether those players were meant to finish. Keep the examples and the command so the next reviewer can repeat the result.
 
 ## Workshop slides
 
 1. Open [Present-Rookery.html on GitHub](Present-Rookery.html) and select **Download raw file**. If you cloned the repo, use the file in its root folder.
-2. Open the downloaded file in Chrome or Chromium. The 18-slide presentation runs offline with its recordings and playable scenes embedded.
+2. Open the file in Chrome or Chromium. The 18-slide presentation runs offline with its recordings and playable scenes embedded.
 3. Use **←** and **→** to move between slides. Slides **8–9** show the two players at the same quest. Slide **12** shows what happens when energy changes instead. No live demo is required.
 
 The [Q&A guide](QA.md) covers the rules, the limits of the experiment, and ways to apply the method elsewhere.
+
+---
 
 ## Contributing
 
@@ -85,4 +119,4 @@ See the [build and contribution guide](docs/development.md) to change the [game]
 
 [MIT](LICENSE) © Rookery workshop contributors
 
-[Will Bohn](https://github.com/willbohn) · [ORCID 0009-0006-8731-496X](https://orcid.org/0009-0006-8731-496X) · [Cite this workshop](CITATION.cff)
+Author: [Will Bohn](https://github.com/willbohn) · [ORCID 0009-0006-8731-496X](https://orcid.org/0009-0006-8731-496X) · [Cite this workshop](CITATION.cff)
